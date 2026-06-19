@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.env
+venv/
+*.egg-info/
+
+# Database
+*.db
+*.sqlite3
+
+# Node
+node_modules/
+dist/
+build/
+.DS_Store
+
+# Voice / media
+*.mp3
+*.wav
+*.webm
+
+# Google credentials
+google-credentials.json
+
+# IDE
+.vscode/
+.idea/
