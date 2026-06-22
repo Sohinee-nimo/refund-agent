@@ -12,10 +12,16 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
+import os
 from dotenv import load_dotenv
 
-load_dotenv()
+load_dotenv(os.path.join(os.path.dirname(__file__), ".env"))
+os.environ["GROQ_API_KEY"] = os.getenv("GROQ_API_KEY", "")
 
+print(f"✅ GROQ key: {os.environ.get('GROQ_API_KEY', 'MISSING')[:15]}...")
+
+# Verify key loaded
+print(f"✅ GROQ key loaded: {os.getenv('GROQ_API_KEY', 'MISSING')[:10]}...")
 from backend.data.models import init_db, SessionLocal, Customer, Order, RefundRequest
 from backend.agents.crew import run_refund_crew_async
 
@@ -131,9 +137,11 @@ async def chat(request: ChatRequest):
     log_queue = asyncio.Queue()
 
     def sync_log_callback(event: dict):
-        asyncio.get_event_loop().call_soon_threadsafe(
-            log_queue.put_nowait, event
-        )
+        try:
+            loop = asyncio.get_event_loop()
+            loop.call_soon_threadsafe(log_queue.put_nowait, event)
+        except Exception:
+            pass
 
     # Start log forwarder
     async def forward_logs():

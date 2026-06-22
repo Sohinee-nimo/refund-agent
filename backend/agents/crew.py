@@ -125,35 +125,42 @@ def run_refund_crew(
         }
 
     except Exception as e:
-        error_msg = f"Crew execution failed: {str(e)}"
-        _log({
-            "type": "crew_error",
-            "message": f"❌ {error_msg}",
-            "data": {"error": str(e)},
-        })
-        return {
-            "success": False,
-            "response": (
-                "I'm sorry, I encountered an issue processing your request. "
-                "Please try again or contact support."
-            ),
-            "decision": "ERROR",
-            "logs": logs,
-            "error": str(e),
-        }
+        import traceback
+        traceback.print_exc()
+    
+    # Handle rate limit gracefully
+        if "rate_limit" in str(e).lower() or "429" in str(e):
+            return {
+                "success": False,
+                "response": "I'm processing a lot of requests right now. Please wait 30 seconds and try again.",
+                "decision": "RATE_LIMITED",
+                "logs": logs,
+                "error": str(e),
+            }
+    
+    return {
+        "success": False,
+        "response": "I encountered an issue. Please try again or contact support.",
+        "decision": "ERROR",
+        "logs": logs,
+        "error": str(e),
+    }
 
 
 async def run_refund_crew_async(
     customer_message: str,
-    log_callback: Optional[Callable[[dict], None]] = None,
+    log_callback=None,
 ) -> dict:
     """
     Async wrapper for run_refund_crew.
-    Used by FastAPI to avoid blocking the event loop.
+    Uses a fresh event loop in a thread pool to avoid conflict.
     """
+    import concurrent.futures
     loop = asyncio.get_event_loop()
-    result = await loop.run_in_executor(
-        None,
-        lambda: run_refund_crew(customer_message, log_callback)
-    )
+
+    with concurrent.futures.ThreadPoolExecutor() as pool:
+        result = await loop.run_in_executor(
+            pool,
+            lambda: run_refund_crew(customer_message, log_callback)
+        )
     return result
