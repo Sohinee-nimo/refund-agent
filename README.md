@@ -136,14 +136,16 @@ python -m pip install --upgrade pip setuptools wheel
 pip install -r requirements.txt
 
 # Create your environment file
-cp .env.example .env
-# Add your Groq API key to .env
+# Note: this repository does not include .env.example
+# Create backend/.env manually with your Groq API key:
+echo GROQ_API_KEY=your_groq_key_here > .env
 
 # Seed the database with 15 customer profiles
 python -m data.seed
 
-# Start the FastAPI server
-uvicorn main:app --reload --port 8000
+# Start the FastAPI server from the repo root
+cd ..
+uvicorn backend.main:app --reload --port 8000
 ```
 
 ### 3. Frontend Setup
@@ -171,7 +173,9 @@ Create a `backend/.env` file — **only one key needed:**
 GROQ_API_KEY=your_groq_key_here
 ```
 
-No other keys required. Voice runs entirely in the browser for free.
+> The repository does not include a `.env.example` file, so create `backend/.env` manually.
+
+No other keys are required. Voice runs entirely in the browser for free.
 
 ---
 
@@ -223,6 +227,7 @@ The database is pre-seeded with 15 customers covering every policy branch:
 | `POST` | `/api/chat` | Send a text message to the agent |
 | `GET` | `/api/customers` | List all CRM customers |
 | `GET` | `/api/customers/{id}` | Get single customer profile |
+| `GET` | `/api/refunds` | List all refund requests for the admin dashboard |
 | `WS` | `/ws/logs` | WebSocket stream for agent reasoning logs |
 
 ---
